@@ -276,6 +276,12 @@
       border-radius: 8px;
       border: 1px solid var(--border);
       display: block;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-user-drag: none;
+      user-drag: none;
+      -webkit-touch-callout: none;
+      pointer-events: auto;
     }
 
     .card-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0; }
@@ -412,20 +418,30 @@
    Each object in PROJECTS creates one card on the page.
 
    REQUIRED fields:
-     title       — { en: "...", nl: "..." }
-     description — { en: "...", nl: "..." }  (HTML allowed: <strong>, <em>)
+     title       — { en: "...", nl: "..." }  OR just a plain string
+     description — { en: "...", nl: "..." }  OR just a plain string  (HTML allowed: <strong>, <em>)
      category    — "software" | "school"
 
    OPTIONAL fields:
      image       — "filename.png"
      tags        — ["tag1", "tag2"]
      tagStyle    — "default"|"orange"|"teal"|"red"
-     badge       — { en: "...", nl: "..." }
+     badge       — { en: "...", nl: "..." }  OR just a plain string
      badgeStyle  — "orange"|"accent"|"teal"
      link        — "https://..."
-     linkText    — { en: "...", nl: "..." }
+     linkText    — { en: "...", nl: "..." }  OR just a plain string
      linkStyle   — "orange"|"accent"|"teal"|"ghost"
      accent      — "#hex"
+     sourceLang  — "nl" | "en"  (language of any plain-string fields above, default "nl")
+
+   ── AUTO-TRANSLATE ──
+   Too lazy to write both languages? Just give title/description as a
+   plain string (in Dutch by default) instead of { en, nl }. The site
+   will automatically machine-translate it into the other language the
+   first time someone views that language, and cache the result so it
+   only calls the translation API once per text. Quality is "good
+   enough for a portfolio", not perfect — for anything important,
+   still write both languages by hand.
 
    ═══════════════════════════════════════════════════════════ */
 
@@ -506,6 +522,30 @@ const PROJECTS = [
     accent:      "#7857ff",
   },
 
+  {
+    category:    "school",
+    title:       { en: "Blocky Animal Stump Diorama",   nl: "Blokkig Diertje op Boomstronk" },
+    description: {
+      en: "A 3D-printed, blocky animal figure hand-painted pink, mounted on a hand-crafted tree-stump diorama base with moss, bark, and pinecones. I modeled the figure in Tinkercad and built the surrounding scenery by hand.",
+      nl: "Een 3D-geprint, blokvormig diertje, met de hand roze geschilderd, op een zelfgemaakte boomstronk-diorama met mos, schors en dennenappels. Ik heb het figuurtje ontworpen in Tinkercad en de omgeving met de hand gebouwd.",
+    },
+    image:       "animal-figurine.png",
+    tags:        ["Miniatuur", "3D Design", "Creatief"],
+    tagStyle:    "default",
+    accent:      "#7857ff",
+  },
+
+  {
+    category:    "school",
+    title:       "Sven, Ivan & Lenon hielpen NIIIIEEEET MEEEEE (H2)",
+    description: "Ik (Sven) had een micro:bit gemaakt waarvan de linkerknop 'Pung TING!' zei en aanging (nog een keer drukken zette hem weer uit), en een Raspberry Pi 4B met AI geïntegreerd. De rechterknop van de micro:bit zorgde dat hij spraak opving, de Pi converteerde dat naar tekst en de AI beantwoordde terug — maar de AI-software was niet geïnstalleerd en we hadden geen headset, dus het werkte uiteindelijk niet.",
+    tags:        ["Micro:bit", "Raspberry Pi", "AI"],
+    tagStyle:    "teal",
+    badge:       { en: "Group project", nl: "Groepsproject" },
+    badgeStyle:  "teal",
+    accent:      "#3ed6c0",
+  },
+
   /* ── ADD MORE PROJECTS BELOW ── */
 
 ];
@@ -566,6 +606,57 @@ const LANG = {
 
 let currentLang = 'en';
 
+/* ═══════════════════════════════════════════════════════════
+   AUTO-TRANSLATE ENGINE
+   Lets a project field be given as a plain string (in `sourceLang`,
+   default "nl") instead of { en, nl }. Missing languages are fetched
+   from a free machine-translation API on first use and cached in
+   localStorage so each string is only ever translated once.
+   ═══════════════════════════════════════════════════════════ */
+const TRANSLATE_CACHE_KEY = 'portfolioAutoTranslateCache';
+
+function loadTranslateCache() {
+  try { return JSON.parse(localStorage.getItem(TRANSLATE_CACHE_KEY)) || {}; }
+  catch { return {}; }
+}
+function saveTranslateCache(cache) {
+  try { localStorage.setItem(TRANSLATE_CACHE_KEY, JSON.stringify(cache)); }
+  catch { /* localStorage unavailable — translations just won't persist */ }
+}
+const translateCache = loadTranslateCache();
+
+async function autoTranslate(text, sourceLang, targetLang) {
+  if (!text || sourceLang === targetLang) return text;
+  const key = `${sourceLang}|${targetLang}|${text}`;
+  if (translateCache[key]) return translateCache[key];
+
+  try {
+    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${sourceLang}|${targetLang}`;
+    const res = await fetch(url);
+    const data = await res.json();
+    const translated = data?.responseData?.translatedText;
+    if (translated) {
+      translateCache[key] = translated;
+      saveTranslateCache(translateCache);
+      return translated;
+    }
+  } catch (e) {
+    console.error('Auto-translate failed, showing original text:', e);
+  }
+  return text; // fall back to the original text if translation fails
+}
+
+// Resolves a field ({en, nl} object OR a plain string) to text in `lang`.
+async function resolveField(field, lang, sourceLang) {
+  if (field == null) return '';
+  if (typeof field === 'string') {
+    return lang === sourceLang ? field : autoTranslate(field, sourceLang, lang);
+  }
+  if (field[lang] !== undefined) return field[lang];
+  const fallbackLang = Object.keys(field)[0];
+  return autoTranslate(field[fallbackLang], fallbackLang, lang);
+}
+
 function setLang(lang) {
   currentLang = lang;
   document.documentElement.lang = lang;
@@ -589,23 +680,31 @@ document.getElementById('langBtn').addEventListener('click', () => {
   setLang(currentLang === 'en' ? 'nl' : 'en');
 });
 
-function buildProjectCard(p, lang) {
+async function buildProjectCard(p, lang) {
+  const sourceLang = p.sourceLang || 'nl';
   const card = document.createElement('div');
   card.className = 'proj-card';
   card.style.setProperty('--card-accent', p.accent || 'var(--accent)');
 
+  const [title, description, badge, linkText] = await Promise.all([
+    resolveField(p.title, lang, sourceLang),
+    resolveField(p.description, lang, sourceLang),
+    p.badge ? resolveField(p.badge, lang, sourceLang) : Promise.resolve(null),
+    p.link ? resolveField(p.linkText, lang, sourceLang) : Promise.resolve(null),
+  ]);
+
   let html = '';
 
-  if (p.badge) {
+  if (badge) {
     const bs = p.badgeStyle || 'orange';
-    html += `<span class="card-badge badge-${bs}">${p.badge[lang]}</span>`;
+    html += `<span class="card-badge badge-${bs}">${badge}</span>`;
   }
 
-  html += `<h3>${p.title[lang]}</h3>`;
-  html += `<p>${p.description[lang]}</p>`;
+  html += `<h3>${title}</h3>`;
+  html += `<p>${description}</p>`;
 
   if (p.image) {
-    html += `<div class="proj-img-wrap"><img class="proj-img" src="${p.image}" alt="${p.title[lang]}" loading="lazy"></div>`;
+    html += `<div class="proj-img-wrap"><img class="proj-img" src="${p.image}" alt="${title}" loading="lazy" draggable="false" oncontextmenu="return false;"></div>`;
   }
 
   if (p.tags && p.tags.length) {
@@ -616,15 +715,16 @@ function buildProjectCard(p, lang) {
 
   if (p.link) {
     const ls = p.linkStyle || 'accent';
-    html += `<a class="card-link link-${ls}" href="${p.link}" target="_blank" rel="noopener">${p.linkText[lang]}</a>`;
+    html += `<a class="card-link link-${ls}" href="${p.link}" target="_blank" rel="noopener">${linkText}</a>`;
   }
 
   card.innerHTML = html;
   return card;
 }
 
-function renderProjects(lang) {
+async function renderProjects(lang) {
   const grid = document.getElementById('projectGrid');
+  const renderToken = (grid.dataset.renderToken = String(Date.now()));
   grid.innerHTML = '';
 
   // Remember which folders are open (default: all open)
@@ -667,9 +767,10 @@ function renderProjects(lang) {
     const projGrid = document.createElement('div');
     projGrid.className = 'project-grid';
 
-    for (const p of items) {
-      projGrid.appendChild(buildProjectCard(p, lang));
-    }
+    const cards = await Promise.all(items.map(p => buildProjectCard(p, lang)));
+    // If the user switched language again while we were translating, drop this stale render.
+    if (grid.dataset.renderToken !== renderToken) return;
+    cards.forEach(c => projGrid.appendChild(c));
 
     inner.appendChild(projGrid);
     body.appendChild(inner);
@@ -688,6 +789,14 @@ function renderProjects(lang) {
 }
 
 setLang('en');
+
+/* ── BASIC IMAGE PROTECTION (deterrent only, not foolproof) ── */
+document.addEventListener('contextmenu', (e) => {
+  if (e.target.tagName === 'IMG') e.preventDefault();
+});
+document.addEventListener('dragstart', (e) => {
+  if (e.target.tagName === 'IMG') e.preventDefault();
+});
 
 /* ── STARS CANVAS ──────────────────────────────────────── */
 ;(function() {
