@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sven Hildering — Portfolio</title>
+  <meta name="description" content="Portfolio of Sven Hildering: web development, AI apps and hands-on school projects.">
+  <meta name="theme-color" content="#0b0b14">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Sven Hildering — Portfolio">
+  <meta property="og:description" content="Web development, AI apps and hands-on school projects.">
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%237857ff'/%3E%3Ctext x='16' y='22' font-family='Arial' font-size='16' font-weight='700' text-anchor='middle' fill='white'%3ESH%3C/text%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="skipToContent">Skip to content</a>
+  <canvas id="stars" aria-hidden="true"></canvas>
+
+  <header class="site-header">
+    <nav class="nav-inner" aria-label="Main">
+      <a class="nav-logo" href="#top">Sven Hildering</a>
+      <ul class="nav-links">
+        <li><a href="#about" data-i18n="navAbout">About</a></li>
+        <li><a href="#projects" data-i18n="navProjects">Projects</a></li>
+        <li><a class="nav-cta" href="https://www.youtube.com/@littendekitten" target="_blank" rel="noopener">YouTube</a></li>
+        <li><button id="langBtn" type="button" aria-label="Switch language"></button></li>
+      </ul>
+    </nav>
+  </header>
+
+  <section class="hero" id="top">
+    <div class="hero-content">
+      <svg class="hero-orbit" viewBox="0 0 76 76" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="orbitCore" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#b09aff"/>
+            <stop offset="100%" stop-color="#7857ff"/>
+          </linearGradient>
+          <linearGradient id="orbitPath" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#7857ff"/>
+            <stop offset="100%" stop-color="#3ed6c0"/>
+          </linearGradient>
+        </defs>
+        <circle cx="38" cy="38" r="26" stroke="url(#orbitPath)" stroke-width="1.4" opacity="0.55"/>
+        <circle cx="38" cy="38" r="9.5" fill="url(#orbitCore)"/>
+        <g class="orbit-ring"><circle cx="64" cy="38" r="4.5" fill="#a48fff"/></g>
+      </svg>
+      <p class="hero-eyebrow" data-i18n="heroEyebrow">Portfolio</p>
+      <h1 class="hero-name">Sven Hildering</h1>
+      <p class="hero-sub" data-i18n="heroSub">Developer · Creator · Student</p>
+      <div class="hero-actions">
+        <a href="#projects" class="btn btn-primary" data-i18n="btnViewProjects">View projects</a>
+        <a href="https://www.youtube.com/@littendekitten" target="_blank" rel="noopener" class="btn btn-ghost">YouTube</a>
+      </div>
+    </div>
+  </section>
+
+  <main id="main">
+    <section class="section" id="about" aria-labelledby="about-title">
+      <div class="section-head">
+        <h2 id="about-title" data-i18n="sectionAbout">About me</h2>
+        <span class="section-line" aria-hidden="true"></span>
+      </div>
+      <div class="about-card">
+        <p data-i18n="aboutText"></p>
+      </div>
+    </section>
+
+    <section class="section" id="projects" aria-labelledby="projects-title">
+      <div class="section-head">
+        <h2 id="projects-title" data-i18n="sectionProjects">Projects</h2>
+        <span class="section-line" aria-hidden="true"></span>
+      </div>
+      <div id="projectGrid"></div>
+      <noscript><p class="noscript">Please enable JavaScript to view the projects.</p></noscript>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© <span id="year">2026</span> Sven Hildering · <a href="https://www.youtube.com/@littendekitten" target="_blank" rel="noopener">@littendekitten</a></p>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/stars.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
