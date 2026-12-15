@@ -71,6 +71,18 @@ const PROJECTS = [
     tags: { en: ["Scale model", "Design", "Problem solving"], nl: ["Schaalmodel", "Ontwerp", "Probleemoplossend"] },
   },
   {
+    id: "antiwolf-fence",
+    category: "school",
+    title: { en: "AntiWolf-Fence", nl: "AntiWolvenHek" },
+    description: {
+      en: "A scale model of a fence designed to keep wolves out. It combines a wire-mesh panel on a bamboo frame with a warning sign, a sensor-style unit and angled barrier plates, all mounted on a grass base.",
+      nl: "Een schaalmodel van een hek dat wolven moet weren. Het combineert een gaaspaneel op een bamboe frame met een waarschuwingsbord, een sensorachtige unit en schuine afschermplaten, allemaal op een grasondergrond.",
+    },
+    image: "assets/images/antiwolf-fence.png",
+    imageAlt: { en: "AntiWolf-Fence scale model, front and side view", nl: "Schaalmodel van het AntiWolvenHek, voor- en zijaanzicht" },
+    tags: { en: ["Scale model", "Design", "Prototype"], nl: ["Schaalmodel", "Ontwerp", "Prototype"] },
+  },
+  {
     id: "tent-canvas-roller",
     category: "school",
     title: { en: "Automatic Tent Canvas Roller", nl: "Automatische tentdoekroller" },
