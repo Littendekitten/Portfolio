@@ -40,7 +40,7 @@ const PROJECTS = [
     },
     badge: { en: "App", nl: "App" },
     tags: { en: ["AI", "Firebase", "HTML / CSS / JS"], nl: ["AI", "Firebase", "HTML / CSS / JS"] },
-    link: "https://littendekitten.github.io/orbit",
+    link: "https://orbit.partybag.com",
     linkText: { en: "Visit Orbit AI", nl: "Bezoek Orbit AI" },
     accent: "#3ed6c0",
   },
